@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=480, initial-scale=1.0">
+  <title>CSDN 博客自动发布助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28">
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#fc5531;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#ff8a65;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect rx="6" width="24" height="24" fill="url(#grad)"/>
+          <text x="12" y="17" text-anchor="middle" fill="white" font-size="13" font-weight="bold">C</text>
+        </svg>
+        <div>
+          <h1 class="title">CSDN 博客发布助手</h1>
+          <p class="subtitle">批量发布 · 定时发布 · 智能标签</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="loginStatus" class="status-badge status-offline">未登录</span>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="login">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 10a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0H3z"/></svg>
+        登录
+      </button>
+      <button class="tab" data-tab="upload">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/></svg>
+        上传
+      </button>
+      <button class="tab" data-tab="schedule">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9V6h2v7zm-1-8a1 1 0 110-2 1 1 0 010 2z"/></svg>
+        定时
+      </button>
+      <button class="tab" data-tab="queue">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M4 4h12v2H4V4zm0 5h12v2H4V9zm0 5h12v2H4v-2z"/></svg>
+        队列
+      </button>
+      <button class="tab" data-tab="blog">
+        <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M4 4h12v2H4V4zm0 5h12v2H4V9zm0 5h12v2H4v-2z"/></svg>
+        博客管理
+      </button>
+    </nav>
+
+    <!-- Login Tab -->
+    <section id="tab-login" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <h2>🔐 CSDN 账号登录</h2>
+          <p class="card-desc">通过 CSDN 官网登录，插件自动获取 Cookie 用于发布</p>
+        </div>
+
+        <div class="login-steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <p class="step-text">点击下方按钮，在打开的 CSDN 页面中登录</p>
+              <button class="btn btn-primary btn-block" id="btnLogin">
+                <svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill="currentColor" fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+                打开 CSDN 登录页
+              </button>
+              <p class="step-hint">登录成功后会自动检测，无需手动操作</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <p class="step-text">如果自动检测未生效，手动点击下方按钮</p>
+              <button class="btn btn-outline btn-block" id="btnCheckCookie">
+                <svg viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                手动检测登录状态
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="login-info" id="loginInfo" style="display:none">
+          <div class="user-card">
+            <img id="userAvatar" class="user-avatar" src="" alt="avatar">
+            <div class="user-meta">
+              <span id="userName" class="user-name"></span>
+              <span id="userBlog" class="user-blog"></span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnLogout">退出登录</button>
+        </div>
+
+        <div class="login-tips">
+          <p>💡 <strong>提示：</strong>登录成功后 Cookie 会自动保留，无需重复登录</p>
+        </div>
+
+        <!-- Manual Cookie Input (fallback) -->
+        <details class="manual-cookie">
+          <summary>手动粘贴 Cookie（备用方案）</summary>
+          <div class="manual-cookie-body">
+            <p class="text-sm text-muted" style="margin-bottom:8px">
+              在 CSDN 页面按 F12 → Application → Cookies → 复制 <code>UserToken</code> 或 <code>dc_sid</code> 的值
+            </p>
+            <div class="input-wrapper" style="margin-bottom:8px">
+              <input type="text" id="manualCookieName" placeholder="Cookie 名称 (如 dc_sid)" style="flex:0 0 120px">
+              <input type="text" id="manualCookieValue" placeholder="Cookie 值">
+            </div>
+            <button class="btn btn-outline btn-sm btn-block" id="btnSetCookie">设置 Cookie 并检测</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Upload Tab -->
+    <section id="tab-upload" class="tab-content">
+      <!-- Cover Images (多图随机) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🖼️ 封面图片</h2>
+          <p class="card-desc">选择 images_front 文件夹，每篇文章随机挑选一张封面</p>
+        </div>
+        <div class="cover-upload" id="coverDropZone">
+          <div class="cover-placeholder" id="coverPlaceholder">
+            <svg viewBox="0 0 48 48" width="48" height="48"><path fill="#ccc" d="M12 4h24a4 4 0 014 4v28a4 4 0 01-4 4H12a4 4 0 01-4-4V8a4 4 0 014-4zm0 4v28h24V8H12zm6 8a3 3 0 110 6 3 3 0 010-6zm-6 16l6-8 4 5 6-8 8 11H12z"/></svg>
+            <p>拖拽 images_front 文件夹到此处，或 <span class="link">点击选择文件夹</span></p>
+            <p class="hint">支持 JPG / PNG，发布时随机挑选一张</p>
+          </div>
+          <div class="cover-grid" id="coverGrid" style="display:none"></div>
+          <input type="file" id="coverFileInput" accept="image/*" style="display:none">
+        </div>
+      </div>
+
+      <!-- Markdown Files -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📄 Markdown 文件</h2>
+          <p class="card-desc">选择包含 .md 文件的文件夹，只显示未发布的文章</p>
+        </div>
+        <div class="md-drop-zone" id="mdDropZone">
+          <svg viewBox="0 0 48 48" width="36" height="36"><path fill="#fc5531" d="M24 4L8 12v24l16 8 16-8V12L24 4zm0 4.5l12 6-12 6-12-6 12-6zM12 18.5l10 5v13l-10-5v-13zm14 18v-13l10-5v13l-10 5z"/></svg>
+          <p>拖拽文件夹到此处，或 <span class="link">点击选择文件夹</span></p>
+          <p class="hint">自动读取文件夹中的所有 .md 文件（每天最多发布10篇）</p>
+          <input type="file" id="mdFileInput" accept=".md,.markdown" style="display:none">
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <!-- Tags -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🏷️ 文章标签</h2>
+          <p class="card-desc">默认标签：人工智能、AI、智能体、大模型（可修改）</p>
+        </div>
+        <div class="tag-search">
+          <input type="text" id="tagSearch" placeholder="搜索标签...">
+        </div>
+        <div class="tag-grid" id="tagGrid"></div>
+        <div class="tag-selected">
+          <span class="tag-label">已选标签：</span>
+          <div id="selectedTags" class="tag-pills"></div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="card">
+        <div class="card-header">
+          <h2>⚙️ 发布选项</h2>
+        </div>
+        <div class="option-row">
+          <div class="option-label">
+            <span class="option-title">仅粉丝可见 🔒</span>
+            <span class="option-desc">所有文章默认仅粉丝可见（已锁定开启）</span>
+          </div>
+          <span class="status-badge status-online" style="font-size:12px;padding:2px 8px;">始终开启</span>
+        </div>
+        <div class="option-row">
+          <div class="option-label">
+            <span class="option-title">每日发布限制 📊</span>
+            <span class="option-desc">每天最多发布 10 篇文章，剩余文章保留在队列中</span>
+          </div>
+          <span class="status-badge" style="font-size:12px;padding:2px 8px;background:rgba(24,144,255,0.1);color:#1890ff;" id="dailyLimitBadge">0/10</span>
+        </div>
+        <div class="option-row">
+          <div class="option-label">
+            <span class="option-title">文章类型</span>
+            <span class="option-desc">选择发布为原创或转载</span>
+          </div>
+          <select id="articleType" class="select-sm">
+            <option value="1">原创</option>
+            <option value="2">转载</option>
+            <option value="4">翻译</option>
+          </select>
+        </div>
+        <div class="option-row">
+          <div class="option-label">
+            <span class="option-title">发布形式</span>
+            <span class="option-desc">选择立即发布或存为草稿</span>
+          </div>
+          <select id="publishType" class="select-sm">
+            <option value="publish">立即发布</option>
+            <option value="draft">存为草稿</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Tab -->
+    <section id="tab-schedule" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>⏰ 定时发布</h2>
+          <p class="card-desc">设置起始时间，自动按 30 秒间隔依次发布</p>
+        </div>
+        <div class="option-row">
+          <div class="option-label">
+            <span class="option-title">启用定时发布</span>
+            <span class="option-desc">开启后从指定时间开始，每篇间隔 30 秒</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enableSchedule">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="scheduleOptions" style="display:none">
+          <div class="form-group">
+            <label>开始时间</label>
+            <input type="datetime-local" id="scheduleStart">
+          </div>
+          <div class="form-group">
+            <label>每篇间隔（秒）</label>
+            <input type="number" id="scheduleIntervalSec" value="30" min="10" max="3600" step="10" style="width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:6px;">
+          </div>
+          <p class="text-sm text-muted" style="margin-top:8px">💡 设置 10 篇文章 + 开始时间明天 9:00 → 自动安排明天起每天发布</p>
+        </div>
+      </div>
+
+      <!-- Schedule Preview -->
+      <div class="card" id="schedulePreview" style="display:none">
+        <div class="card-header">
+          <h2>📅 发布计划预览</h2>
+        </div>
+        <div class="schedule-timeline" id="scheduleTimeline"></div>
+      </div>
+    </section>
+
+    <!-- Queue Tab -->
+    <section id="tab-queue" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 发布队列（未发布）</h2>
+          <div class="queue-actions">
+            <button class="btn btn-primary btn-sm" id="btnPublishAll">
+              <svg viewBox="0 0 20 20" width="16" height="16"><path fill="currentColor" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+              开始发布
+            </button>
+            <button class="btn btn-outline btn-sm" id="btnClearQueue">清空队列</button>
+          </div>
+        </div>
+        <div class="queue-stats" id="queueStats">
+          <div class="stat">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">总计</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num stat-success" id="statSuccess">0</span>
+            <span class="stat-label">成功</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num stat-pending" id="statPending">0</span>
+            <span class="stat-label">等待</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num stat-error" id="statError">0</span>
+            <span class="stat-label">失败</span>
+          </div>
+        </div>
+        <div class="queue-list" id="queueList">
+          <div class="empty-state">
+            <svg viewBox="0 0 64 64" width="64" height="64"><path fill="#ddd" d="M32 4C16.536 4 4 16.536 4 32s12.536 28 28 28 28-12.536 28-28S47.464 4 32 4zm0 4c13.255 0 24 10.745 24 24S45.255 56 32 56 8 45.255 8 32 18.745 8 32 8zm-4 12v4h8v-4h-8zm0 8v16h8V28h-8z"/></svg>
+            <p>还没有文章，请先在「上传」页面添加文件</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📝 发布日志</h2>
+          <button class="btn btn-outline btn-xs" id="btnClearLog">清空</button>
+        </div>
+        <div class="log-area" id="logArea">
+          <div class="log-empty">暂无日志</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog Management Tab -->
+    <section id="tab-blog" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 博客管理</h2>
+          <button class="btn btn-outline btn-sm" id="btnRefreshBlog">
+            <svg viewBox="0 0 20 20" width="14" height="14"><path fill="currentColor" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"/></svg>
+            刷新
+          </button>
+        </div>
+        <div class="blog-filters" id="blogFilters">
+          <button class="blog-filter-btn active" data-status="publish">发布</button>
+          <button class="blog-filter-btn" data-status="draft">草稿</button>
+          <button class="blog-filter-btn" data-status="">全部</button>
+        </div>
+        <div class="blog-list" id="blogList">
+          <div class="blog-empty">暂无文章</div>
+        </div>
+        <div class="blog-pagination" id="blogPagination" style="display:none">
+          <button class="btn btn-outline btn-xs" id="btnPrevPage">上一页</button>
+          <span class="blog-page-info" id="blogPageInfo">1 / 1</span>
+          <button class="btn btn-outline btn-xs" id="btnNextPage">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="marked.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

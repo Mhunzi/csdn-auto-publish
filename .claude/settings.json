@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -c popup.js)",
+      "Bash(node -c background.js)",
+      "Bash(node -c content.js)",
+      "Bash(cd \"d:\\\\系统默认桌面存储\\\\vscode_work\\\\csdn-auto-publish\\\\image_front\" && rm -f *.jpg *.png *.jpeg *.gif *.webp && ls -la)",
+      "Bash(git config *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Initial commit: CSDN 自动发布插件 v1.0.0 *)",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(rm -rf .git)",
+      "Bash(git commit *)"
+    ],
+    "additionalDirectories": [
+      "D:\\系统默认桌面存储\\vscode_work\\csdn-auto-publish\\image_front"
+    ]
+  }
+}

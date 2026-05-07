@@ -1,0 +1,44 @@
+# 忽略文件配置
+
+# 封面图片（用户自己添加）
+image_front/*.jpg
+image_front/*.jpeg
+image_front/*.png
+image_front/*.gif
+image_front/*.webp
+!image_front/README.md
+
+# 调试文件
+debug-code.js
+测试步骤.md
+登录问题排查.md
+调试指南.md
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志文件
+*.log
+npm-debug.log*
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# Node modules（如果有）
+node_modules/
+
+# 打包文件
+*.zip
+*.crx
+*.pem
